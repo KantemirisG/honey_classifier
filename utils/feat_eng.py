@@ -48,7 +48,7 @@ if __name__ == "__main__":
     path = os.path.join(".", "dataset.parquet")
     data = pd.read_parquet(path)
 
-    features = data["Wavelength (nm)"]
+    features = pd.Series(data.columns.drop("target").astype(float))
     em_sigs = [400, 600, 800]  # Example emission signatures
     n_pixels = 5
 
