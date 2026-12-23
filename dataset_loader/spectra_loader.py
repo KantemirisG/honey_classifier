@@ -45,9 +45,10 @@ class SpectraLoader:
         intensities = [self.read_sample(p) for p in tqdm(paths)]
         spectra = pd.concat([self.read_wavelengths(), *intensities], axis=1)
         self.spectra = spectra.set_index("Wavelength (nm)").T
+        self.spectra.insert(0, "target", self.spectra.index.str.split("_").str[0])  # "elato_0002a_01" -> "elato"
         return self.spectra
 
     def export_spectra(self, output_path=os.path.join(".", "dataset.parquet")):
         if self.spectra is None:
             raise ValueError("Spectra not loaded. Call load() first.")
-        self.spectra.rename(columns=str).to_parquet(output_path)  # parquet θέλει string ονόματα στηλών
+        self.spectra.rename(columns=str).to_parquet(output_path)
