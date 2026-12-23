@@ -43,10 +43,11 @@ class SpectraLoader:
     def load(self, limit=None):
         paths = self.paths[:limit]
         intensities = [self.read_sample(p) for p in tqdm(paths)]
-        self.spectra = pd.concat([self.read_wavelengths(), *intensities], axis=1)
+        spectra = pd.concat([self.read_wavelengths(), *intensities], axis=1)
+        self.spectra = spectra.set_index("Wavelength (nm)").T
         return self.spectra
 
     def export_spectra(self, output_path=os.path.join(".", "dataset.parquet")):
         if self.spectra is None:
             raise ValueError("Spectra not loaded. Call load() first.")
-        self.spectra.to_parquet(output_path, index=False)
+        self.spectra.rename(columns=str).to_parquet(output_path)  # parquet θέλει string ονόματα στηλών

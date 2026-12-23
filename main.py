@@ -1,14 +1,16 @@
+import pandas as pd
+
 from dataset_loader.spectra_loader import SpectraLoader
 from utils.feat_eng import feature_selection
 
 def main():
     importer = SpectraLoader()
     spectra = importer.load()
-    print(f"Loaded {spectra.shape[1]-1} spectra with {spectra.shape[0]} wavelengths each.")
+    print(f"Loaded {spectra.shape[0]} spectra with {spectra.shape[1]} wavelengths each.")
     importer.export_spectra()
     print(f"Spectra exported to 'dataset.parquet', with size: {spectra.memory_usage(index=False).sum() / (1024**2):.2f} Mb.")
 
-    features = spectra["Wavelength (nm)"]
+    features = pd.Series(spectra.columns)
     em_sigs = [400, 600, 800]  # Example emission signatures
     n_pixels = 3
 
